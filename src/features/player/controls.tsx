@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { useSettings } from '@/store/settings';
 import { usePalette, useType } from '@/theme';
 
 /**
@@ -339,8 +340,23 @@ export function Swatch({
         styles.swatchRing,
         { width: size + 8, height: size + 8, borderRadius: (size + 8) / 2, borderColor: selected ? p.text : 'transparent' },
       ]}>
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }} />
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, borderWidth: 1, borderColor: p.theme === 'light' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.25)' }} />
     </Pressable>
+  );
+}
+
+/** Troca entre fundo escuro e claro com um toque (sol = ir para o claro). */
+export function ThemeToggle({ size = 38 }: { size?: number }) {
+  const theme = useSettings((s) => s.theme);
+  const set = useSettings((s) => s.set);
+  const light = theme === 'light';
+  return (
+    <RoundButton
+      icon={light ? 'moon' : 'sun'}
+      size={size}
+      onPress={() => set({ theme: light ? 'dark' : 'light' })}
+      accessibilityLabel={light ? 'Usar fundo escuro' : 'Usar fundo claro'}
+    />
   );
 }
 

@@ -17,7 +17,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { synth } from '@/audio/synth';
 import { Icon } from '@/components/Icon';
 import { HYMN_GROUPS, hymnCatalog, type HymnEntry, type HymnGroup } from '@/content/hymnal';
-import { RoundButton } from '@/features/player/controls';
+import { RoundButton, ThemeToggle } from '@/features/player/controls';
 import { AppearanceSettings } from '@/features/settings/AppearanceSettings';
 import { useSettings } from '@/store/settings';
 import { usePalette, useType } from '@/theme';
@@ -131,7 +131,10 @@ export default function Home() {
       {/* Topo: marca discreta e aparência */}
       <View style={styles.top}>
         <Text style={[t.bold, styles.brand, { color: p.textDim }]}>HINÁRIO  ·  CCB</Text>
-        <RoundButton icon="contrast" size={38} onPress={() => setLook(true)} accessibilityLabel="Aparência: fonte e cores" />
+        <View style={styles.topButtons}>
+          <ThemeToggle />
+          <RoundButton icon="contrast" size={38} onPress={() => setLook(true)} accessibilityLabel="Aparência: fonte e cores" />
+        </View>
       </View>
 
       <View style={styles.main}>
@@ -343,6 +346,7 @@ const styles = StyleSheet.create({
     paddingTop: 14,
   },
   brand: { fontSize: 11, letterSpacing: 2.4 },
+  topButtons: { flexDirection: 'row', gap: 10 },
   main: {
     flex: 1,
     flexDirection: 'row',

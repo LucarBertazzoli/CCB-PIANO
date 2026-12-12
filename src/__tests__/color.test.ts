@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { DEFAULT_COLORS } from '@/store/settings';
-import { buildPalette, mono } from '@/theme';
+import { buildPalette, mono, monoWithAccent, toLight } from '@/theme';
 import { inkOnPaper, luminance, mix, normalizeHex, readableOn } from '@/theme/color';
 
 describe('cores', () => {
@@ -40,5 +40,20 @@ describe('cores', () => {
     expect(p.paper).toBe('#F6F0E1');
     // O modo preto e branco não muda.
     expect(mono.primary).toBe('#FFFFFF');
+  });
+
+  it('tema claro: fundo claro, texto escuro e notas visíveis', () => {
+    for (const base of [monoWithAccent(DEFAULT_COLORS.accent), buildPalette(DEFAULT_COLORS)]) {
+      const p = toLight(base);
+      expect(p.theme).toBe('light');
+      expect(luminance(p.bg)).toBeGreaterThan(0.8);
+      expect(readableOn(p.bg)).toBe('#000000');
+      expect(luminance(p.text)).toBeLessThan(0.05);
+      // As notas caindo precisam contrastar com a pista clara.
+      expect(Math.abs(luminance(p.noteRight) - luminance(p.highway))).toBeGreaterThan(0.25);
+      // Teclado e partitura não mudam.
+      expect(p.keyWhite).toBe(base.keyWhite);
+      expect(p.paper).toBe(base.paper);
+    }
   });
 });

@@ -2,7 +2,7 @@ import { SourceSerif4_400Regular } from '@expo-google-fonts/source-serif-4/400Re
 import { SourceSerif4_700Bold } from '@expo-google-fonts/source-serif-4/700Bold';
 import { useFonts } from 'expo-font';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -14,10 +14,16 @@ import { synth } from '@/audio/synth';
 import { RotateGate } from '@/components/RotateGate';
 import { Onboarding } from '@/features/onboarding/Onboarding';
 import { useSettings } from '@/store/settings';
+import { usePalette } from '@/theme';
 
 const theme = {
   ...DarkTheme,
   colors: { ...DarkTheme.colors, background: '#000000', card: '#000000', text: '#FFFFFF', border: '#1A1A1A', primary: '#FFFFFF' },
+};
+
+const lightTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: '#EFEFEF', card: '#EFEFEF', text: '#141414', border: '#D6D6D6', primary: '#000000' },
 };
 
 // Substituta da Verdana no Android (ver `font` em src/theme).
@@ -36,7 +42,8 @@ export default function RootLayout() {
     () => useSettings.persist.hasHydrated(),
     () => false,
   );
-  const background = useSettings((s) => (s.colorMode === 'color' ? s.colors.background : '#000000'));
+  const pal = usePalette();
+  const background = pal.bg;
 
   // Fontes opcionais (serifada e OpenDyslexic). Verdana vem do sistema, então
   // o app não espera o carregamento: até lá o texto usa a fonte padrão.
@@ -63,8 +70,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider value={theme}>
-          <StatusBar style="light" hidden />
+        <ThemeProvider value={pal.theme === 'light' ? lightTheme : theme}>
+          <StatusBar style={pal.theme === 'light' ? 'dark' : 'light'} hidden />
           <Stack screenOptions={{ headerShown: false, orientation: 'landscape', contentStyle: { backgroundColor: background }, animation: 'fade' }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="tocar/[songId]" options={{ gestureEnabled: false }} />

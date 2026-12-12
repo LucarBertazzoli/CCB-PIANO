@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Glass, OptionCard, Row, SectionTitle, Segmented, Swatch } from '@/features/player/controls';
-import { DEFAULT_COLORS, useSettings, type ColorChoices, type FontChoice } from '@/store/settings';
+import { DEFAULT_COLORS, useSettings, type ColorChoices, type FontChoice, type ThemeChoice } from '@/store/settings';
 import { FACES, usePalette, useType } from '@/theme';
 import { normalizeHex, readableOn } from '@/theme/color';
 
 /**
- * Aparência: fonte (Verdana, serifada ou OpenDyslexic) e cores. Preto e
- * branco é o padrão; no modo colorido cada peça pode ter a sua cor.
+ * Aparência: tema (escuro ou claro), fonte (Verdana, serifada ou
+ * OpenDyslexic) e cores. Preto e branco é o padrão; no modo colorido cada
+ * peça pode ter a sua cor.
  */
 
 type Role = keyof ColorChoices;
@@ -32,10 +33,10 @@ const VIVID = [
 const DARKS = ['#000000', '#0D0D0D', '#1A1A1A', '#262626', '#0B1220', '#0E1A2B', '#0F1A14', '#1A0F14', '#14101F', '#1F1A12'];
 const PAPERS = ['#FFFFFF', '#FBF8F1', '#F6F0E1', '#F3EBD6', '#EFE6CF', '#EEF2F5', '#F0F0F0', '#E8E8E8'];
 
-const FONTS: { value: FontChoice; title: string; subtitle: string }[] = [
-  { value: 'verdana', title: 'Verdana', subtitle: 'A mesma do site da CCB' },
-  { value: 'serif', title: 'Serifada', subtitle: 'Clássica, de livro' },
-  { value: 'dyslexic', title: 'OpenDyslexic', subtitle: 'Mais fácil para quem tem dislexia' },
+const FONTS: { value: FontChoice; title: string }[] = [
+  { value: 'verdana', title: 'Verdana' },
+  { value: 'serif', title: 'Serifada' },
+  { value: 'dyslexic', title: 'OpenDyslexic' },
 ];
 
 export function AppearanceSettings() {
@@ -50,13 +51,26 @@ export function AppearanceSettings() {
 
   return (
     <View style={styles.root}>
+      <SectionTitle>Tema</SectionTitle>
+      <Glass>
+        <Row label="Fundo do app" hint="Escuro ou claro. Também dá para trocar no botão de sol/lua da tela inicial." last>
+          <Segmented
+            options={[
+              { value: 'dark', label: 'Escuro' },
+              { value: 'light', label: 'Claro' },
+            ]}
+            value={settings.theme}
+            onChange={(v) => settings.set({ theme: v as ThemeChoice })}
+          />
+        </Row>
+      </Glass>
+
       <SectionTitle>Fonte</SectionTitle>
       <View style={styles.cards}>
         {FONTS.map((f) => (
           <OptionCard
             key={f.value}
             title={f.title}
-            subtitle={f.subtitle}
             selected={settings.fontChoice === f.value}
             onPress={() => settings.set({ fontChoice: f.value })}
             preview={<Text style={[FACES[f.value].regular, styles.fontSample, { color: pal.text }]}>Aa</Text>}
@@ -102,7 +116,7 @@ export function AppearanceSettings() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
                     style={[styles.role, { backgroundColor: on ? pal.surfaceStrong : 'transparent', borderColor: on ? pal.text : pal.border }]}>
-                    <View style={[styles.roleDot, { backgroundColor: colors[r.role] }]} />
+                    <View style={[styles.roleDot, { backgroundColor: colors[r.role], borderColor: pal.theme === 'light' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.3)' }]} />
                     <View style={styles.roleText}>
                       <Text style={[on ? t.bold : t.regular, styles.roleLabel, { color: pal.text }]} numberOfLines={1}>
                         {r.label}

@@ -14,6 +14,8 @@ export type IconName =
   | 'keys'
   | 'mic'
   | 'contrast'
+  | 'sun'
+  | 'moon'
   | 'metronome'
   | 'repeat'
   | 'search'
@@ -82,6 +84,13 @@ export function Icon({ name, size = 22, color }: { name: IconName; size?: number
           <Path d="M12 3a9 9 0 0 0 0 18z" fill={color} />
         </>
       ) : null}
+      {name === 'sun' ? (
+        <>
+          <Circle cx={12} cy={12} r={4} {...stroke} />
+          <Path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" {...stroke} />
+        </>
+      ) : null}
+      {name === 'moon' ? <Path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" {...stroke} /> : null}
       {name === 'metronome' ? (
         <>
           <Path d="M9 3h6l4 18H5z" {...stroke} />
