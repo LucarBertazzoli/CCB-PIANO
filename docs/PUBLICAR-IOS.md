@@ -21,22 +21,17 @@ roda no Windows).
 > **Não fixe `image: "latest"`**: hoje ela usa Xcode 27, e apps do SDK 57
 > compilados nele só abrem no iOS 27 se ativarem o ciclo de vida por cenas.
 
-## ⚠️ Bloqueio antes de enviar: o ícone
+## Ícone e tela de abertura
 
-O ícone atual (`assets/expo.icon` e `assets/images/icon.png`) é o **logotipo
-padrão do template do Expo**, não um ícone do CCB Piano. A Apple recusa apps com
-ícone provisório ou com a marca de outra empresa. Antes do primeiro envio:
-
-1. Crie o ícone do app em **1024 × 1024 px**, PNG, **sem transparência** (fundo
-   totalmente opaco) e sem cantos arredondados (o iOS arredonda sozinho).
-2. Substitua `assets/images/icon.png` por ele.
-3. Para o iOS, o `app.json` usa `assets/expo.icon` (formato do Icon Composer
-   do iOS 26). Ou você recria esse arquivo no Icon Composer (precisa de Mac),
-   ou troca no `app.json` a linha `"icon": "./assets/expo.icon"` (dentro de
-   `ios`) por `"icon": "./assets/images/icon.png"`.
-
-A splash (`assets/images/splash-icon.png`) também é a do template (um quadrado
-branco). Não é motivo de recusa, mas vale trocar pela marca do app.
+- Ícone: `assets/images/icon.png` (1024 × 1024, PNG sem transparência), usado
+  pelo iOS (`ios.icon`), Android (ícone adaptativo em fundo branco) e site.
+- Tela de abertura: o mesmo desenho sobre fundo branco
+  (`assets/images/splash-icon.png`).
+- ⚠️ O ícone usa o **logotipo da Congregação Cristã no Brasil**. A Apple pode
+  pedir prova de que você tem autorização para usar a marca (diretriz 5.2.1).
+  Tenha a autorização por escrito, ou troque por um desenho próprio.
+- Em tamanhos pequenos (tela inicial do iPhone, ~60 px) o texto do ícone fica
+  difícil de ler; um ícone só com o piano ou só com a sigla fica mais nítido.
 
 ## O que VOCÊ precisa fazer (contas, senhas e pagamento)
 
@@ -135,7 +130,7 @@ Em <https://appstoreconnect.apple.com> → **Apps** → CCB Piano:
 
 ### Pontos de atenção na revisão
 
-- **Ícone/splash do template**: ver bloqueio acima.
+- **Logotipo da CCB no ícone**: ver "Ícone e tela de abertura" acima.
 - **Nome "CCB"**: "CCB" é a sigla de uma instituição (Congregação Cristã no
   Brasil). Se o revisor achar que o app parece oficial, pode pedir prova de
   autorização (diretriz 5.2 — propriedade intelectual). Deixe claro na
