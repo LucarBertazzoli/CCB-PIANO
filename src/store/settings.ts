@@ -9,6 +9,8 @@ import type { Notation } from '@/music/theory';
 export type NoteLabelMode = 'name' | 'finger' | 'none';
 /** falling = notas caindo; page = partitura (formato do hinário). */
 export type ViewMode = 'falling' | 'page';
+/** Tema do app: fundo escuro (padrão) ou claro. */
+export type ThemeChoice = 'dark' | 'light';
 /** Fonte do app: Verdana (a da CCB), serifada ou OpenDyslexic (dislexia). */
 export type FontChoice = 'verdana' | 'serif' | 'dyslexic';
 /** Cores escolhidas pelo usuário no modo colorido. */
@@ -63,6 +65,8 @@ export interface SettingsState {
   /** Preto e branco (padrão, com a cor de destaque) ou com cores por mão. */
   colorMode: 'mono' | 'color';
   colors: ColorChoices;
+  /** Fundo escuro (padrão) ou claro. */
+  theme: ThemeChoice;
   fontChoice: FontChoice;
   /** Últimos hinos abertos (ids), o mais recente primeiro. */
   recent: string[];
@@ -95,6 +99,7 @@ const DEFAULTS: Omit<SettingsState, 'set'> = {
   showPedalboard: true,
   colorMode: 'color',
   colors: DEFAULT_COLORS,
+  theme: 'dark',
   fontChoice: 'serif',
   recent: [],
   onboarded: false,

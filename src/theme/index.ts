@@ -1,6 +1,6 @@
 import { Platform, type TextStyle } from 'react-native';
 
-import { useSettings, type ColorChoices, type FontChoice } from '@/store/settings';
+import { useSettings, type ColorChoices, type FontChoice, type ThemeChoice } from '@/store/settings';
 
 import { inkOnPaper, mix, readableOn, withAlpha } from './color';
 
@@ -19,6 +19,8 @@ export const font = Platform.select({
 
 export interface Palette {
   mode: 'mono' | 'color';
+  /** Fundo escuro ou claro. */
+  theme: ThemeChoice;
   bg: string;
   surface: string;
   surfaceStrong: string;
@@ -73,6 +75,7 @@ export interface Palette {
 /** Preto e branco (padrão): fundo escuro, painéis de vidro, como no Artie. */
 export const mono: Palette = {
   mode: 'mono',
+  theme: 'dark',
   bg: '#000000',
   surface: 'rgba(40,40,40,0.92)',
   surfaceStrong: 'rgba(64,64,64,0.95)',
@@ -184,13 +187,50 @@ export function monoWithAccent(accent: string): Palette {
   return { ...mono, primary: accent, primaryText: readableOn(accent), hitLine: accent };
 }
 
+/**
+ * Tema claro: troca o fundo escuro por um claro (mantendo um leve tom do
+ * fundo escolhido no modo colorido) e acerta texto, painéis e notas caindo
+ * para continuarem legíveis. Teclado, pedaleira e partitura não mudam.
+ */
+export function toLight(p: Palette, tint: string = '#000000'): Palette {
+  const bg = mix(tint, '#FFFFFF', 0.94);
+  const shade = (t: number) => mix(bg, '#000000', t);
+  const isMono = p.mode === 'mono';
+  return {
+    ...p,
+    theme: 'light',
+    bg,
+    surface: withAlpha(mix(bg, '#FFFFFF', 0.75), 0.95),
+    surfaceStrong: withAlpha(shade(0.09), 0.95),
+    border: 'rgba(0,0,0,0.12)',
+    text: '#141414',
+    textDim: '#5C5C5C',
+    textFaint: '#9A9A9A',
+    primary: p.primary === '#FFFFFF' ? '#000000' : p.primary,
+    primaryText: p.primary === '#FFFFFF' ? '#FFFFFF' : p.primaryText,
+    highway: shade(0.02),
+    lane: shade(0.06),
+    laneC: shade(0.12),
+    barLine: shade(0.09),
+    hitLine: p.hitLine === '#FFFFFF' ? '#000000' : p.hitLine,
+    noteRight: isMono ? '#1A1A1A' : p.noteRight,
+    noteLeft: isMono ? '#7A7A7A' : p.noteLeft,
+    noteText: isMono ? '#FFFFFF' : p.noteText,
+    noteAuto: shade(0.14),
+    noteHit: isMono ? '#B5B5B5' : mix(p.keyCorrect, bg, 0.45),
+    noteMissed: isMono ? shade(0.04) : mix(p.keyWrong, bg, 0.72),
+  };
+}
+
 export function usePalette(): Palette {
   const mode = useSettings((s) => s.colorMode);
   const colors = useSettings((s) => s.colors);
-  const key = mode === 'color' ? JSON.stringify(colors) : `mono:${colors.accent}`;
+  const theme = useSettings((s) => s.theme);
+  const key = `${theme}:${mode === 'color' ? JSON.stringify(colors) : `mono:${colors.accent}`}`;
   let p = cache.get(key);
   if (!p) {
     p = mode === 'color' ? buildPalette(colors) : monoWithAccent(colors.accent);
+    if (theme === 'light') p = toLight(p, mode === 'color' ? colors.background : '#000000');
     cache.set(key, p);
   }
   return p;
